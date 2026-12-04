@@ -56,8 +56,8 @@ export const Sidebar = () => {
             <div className="w-6 h-6 rounded-full flex items-center justify-center overflow-hidden">
               <img
                 className="w-full h-full object-contain"
-                src="/images/online-bazar-icon.png"
-                alt="Online Bazar Logo"
+                src="/images/flipcart-icon.png"
+                alt="Flipcart Logo"
               />
             </div>
           </div>
@@ -109,7 +109,7 @@ export const Sidebar = () => {
 
             <div className="flex items-center gap-3 mb-2 hover:bg-gray-50 rounded-lg px-2 py-1.5 cursor-pointer transition-colors duration-200">
               <i className="fa-light fa-compass text-gray-600"></i>
-              <span className="font-medium">More on Online Bazar</span>
+              <span className="font-medium">More on Flipcart</span>
             </div>
           </div>
 

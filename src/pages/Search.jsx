@@ -46,7 +46,6 @@ export const Search = () => {
               const sellingPrice = Math.round(Number(p.selling_price) || 0);
               const mrp = Math.round(Number(p.mrp) || sellingPrice);
               const discountPercent = mrp > sellingPrice ? Math.round(((mrp - sellingPrice) / mrp) * 100) : 0;
-              const wowPrice = Math.round(sellingPrice - sellingPrice * 0.05);
 
               return (
                 <div

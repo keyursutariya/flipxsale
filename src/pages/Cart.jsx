@@ -25,14 +25,16 @@ export const Cart = () => {
 
   // Totals calculations
   let totalMrp = 0;
+  let finalPayable = 0;
   productList.forEach((p) => {
     const qty = Number(p.quantity || 1);
-    const mrp = Number(p.mrp || p.price);
+    const price = Math.round(Number(p.price || 0));
+    const mrp = Math.round(Number(p.mrp || price));
     totalMrp += mrp * qty;
+    finalPayable += price * qty;
   });
 
-  const totalDiscount = totalMrp - cart.totalPrice;
-  const finalPayable = cart.totalPrice;
+  const totalDiscount = Math.max(0, totalMrp - finalPayable);
 
   if (isEmpty) {
     return (
@@ -62,7 +64,9 @@ export const Cart = () => {
         <div className="flex flex-col bg-[#f1f3f6]">
           <div id="cartItems">
             {productList.map((p) => {
-              const butAt = Math.max(0, p.price - 50);
+              const itemPrice = Math.round(Number(p.price || 0));
+              const itemMrp = Math.round(Number(p.mrp || itemPrice));
+              const itemDiscount = itemMrp > itemPrice ? Math.round(((itemMrp - itemPrice) / itemMrp) * 100) : 0;
 
               return (
                 <div key={p.id} className="flex flex-col bg-white pt-4 mb-2 shadow-sm" data-pid={p.id}>
@@ -114,28 +118,14 @@ export const Cart = () => {
                           <i className="bi bi-star-fill"></i>
                           <i className="bi bi-star-fill"></i>
                         </div>
-                        <span className="text-[12px] text-[#388e3c] font-semibold ml-0.5">4.4</span>
-                        <span className="text-[12px] text-[#878787] font-medium">(NaN)</span>
-                        <img
-                          src="https://rukminim1.flixcart.com/www/120/40/promos/25/06/2024/71af54bd-9160-41ff-81cc-c55e534dedeb.png?q=90"
-                          alt="Assured"
-                          className="max-h-[15px] object-contain ml-1"
-                        />
+                        <span className="text-[12px] text-[#388e3c] font-semibold ml-0.5">{p.rating || "4.4"}</span>
                       </div>
 
                       <div className="mt-2.5">
                         <div className="flex items-baseline gap-2 flex-wrap">
-                          <span className="text-[#388e3c] text-[13px] font-semibold">↓{p.discount || '83%'}</span>
-                          <span className="text-[#878787] line-through text-[13px]">₹{Math.round(p.mrp).toLocaleString("en-IN")}</span>
-                          <span className="text-[18px] font-bold text-[#111112]">₹{Math.round(p.price).toLocaleString("en-IN")}</span>
-                        </div>
-                        <div className="mt-1 flex items-center gap-1.5">
-                          <img
-                            src="https://rukminim1.flixcart.com/www/78/24/promos/25/06/2025/9a7159fa-4de3-4092-af10-c306d6fcc383.png?q=90"
-                            alt="WOW Coupon"
-                            className="h-[14px] w-auto object-contain"
-                          />
-                          <span className="text-xs text-[#2874f0] font-medium">Buy at ₹{butAt.toLocaleString("en-IN")}</span>
+                          <span className="text-[#388e3c] text-[13px] font-semibold">↓{itemDiscount}%</span>
+                          <span className="text-[#878787] line-through text-[13px]">₹{itemMrp.toLocaleString("en-IN")}</span>
+                          <span className="text-[18px] font-bold text-[#111112]">₹{itemPrice.toLocaleString("en-IN")}</span>
                         </div>
                       </div>
                     </div>
@@ -224,9 +214,9 @@ export const Cart = () => {
         {/* Sticky Bottom Checkout Bar */}
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2.5 flex justify-between items-center max-w-[480px] mx-auto z-40" style={{ boxShadow: "0 -2px 10px 0 rgba(0,0,0,0.1)" }}>
           <div className="flex flex-col pl-2">
-            <span className="text-[12px] text-gray-400 line-through leading-none">{totalMrp.toLocaleString("en-IN")}</span>
+            <span className="text-[12px] text-gray-400 line-through leading-none">₹{totalMrp.toLocaleString("en-IN")}</span>
             <span className="text-[18px] font-bold text-[#111112] leading-tight mt-0.5">
-              {finalPayable.toLocaleString("en-IN")}
+              ₹{finalPayable.toLocaleString("en-IN")}
             </span>
           </div>
           <button

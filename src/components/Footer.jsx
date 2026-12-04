@@ -8,7 +8,7 @@ export const Footer = () => {
         <div className="row g-2">
           {/* Column 1: Brand Info */}
           <div className="col-4 mb-3 mb-md-0">
-            <h5 className="font-bold text-sm mb-2 text-white">Online Bazar</h5>
+            <h5 className="font-bold text-sm mb-2 text-white">Flipcart</h5>
             <p className="text-gray-300 leading-relaxed" style={{ fontSize: "10.5px" }}>
               Shop the latest trends in fashion, electronics, and home goods. Experience fast delivery and secure payments with us.
             </p>
@@ -33,15 +33,15 @@ export const Footer = () => {
             <ul className="list-unstyled flex flex-col gap-2 p-0 m-0 text-gray-300" style={{ fontSize: "10.5px" }}>
               <li className="flex items-start gap-1.5">
                 <i className="bi bi-geo-alt-fill text-white text-xs mt-0.5"></i> 
-                <span className="leading-tight">Shakti Plot Main Rd, near HDFC Bank, Shakti Plot, Sardar Nagar, Morbi, Gujarat 363641</span>
+                <span className="leading-tight">3rd Floor, Wing-E, Helios Business Park, Kadubeesanahalli Village, Varthur Hobli, Outer Ring Road Bellandur, Bangalore, Bangalore South, Karnataka, India, 560103</span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <i className="bi bi-building text-white text-xs mt-0.5"></i>
+                <span className="leading-tight">CIN: U62099KA2024PTC186568</span>
               </li>
               <li className="flex items-start gap-1.5">
                 <i className="bi bi-envelope-fill text-white text-xs mt-0.5"></i>
-                <span className="break-all">contact@onlinebazar.in</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <i className="bi bi-smartphone text-white text-xs"></i>
-                <span>+91 94234 56789</span>
+                <span className="break-all">contact@flipcart.in</span>
               </li>
             </ul>
           </div>
@@ -52,7 +52,7 @@ export const Footer = () => {
         
         {/* Copyright */}
         <div className="text-center text-gray-400" style={{ fontSize: "11px" }}>
-          <p className="mb-0">© 2026 Online Bazar. All rights reserved.</p>
+          <p className="mb-0">© 2026 Flipcart. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -24,10 +24,11 @@ export const AppProvider = ({ children }) => {
             }
             const matchingProduct = productsData.find(item => String(item.id) === String(id));
             if (matchingProduct) {
-              const currentSellingPrice = Number(matchingProduct.selling_price);
-              if (p.price !== currentSellingPrice) {
+              const currentSellingPrice = Math.round(Number(matchingProduct.selling_price) || 0);
+              const currentMrp = Math.round(Number(matchingProduct.mrp) || currentSellingPrice);
+              if (Math.round(Number(p.price)) !== currentSellingPrice || Math.round(Number(p.mrp)) !== currentMrp) {
                 p.price = currentSellingPrice;
-                p.mrp = Number(matchingProduct.mrp) || currentSellingPrice;
+                p.mrp = currentMrp;
                 const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
                 p.discount = `${disc}%`;
                 modified = true;
@@ -104,9 +105,9 @@ export const AppProvider = ({ children }) => {
       setLoadingOverlay(true);
       setTimeout(() => {
         const id = String(product.id);
-        const price = Number(product.selling_price) || 0;
-        const mrp = Number(product.mrp) || price;
-        const discountPercent = Math.round(((mrp - price) / mrp) * 100);
+        const price = Math.round(Number(product.selling_price) || 0);
+        const mrp = Math.round(Number(product.mrp) || price);
+        const discountPercent = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
         setCart((prevCart) => {
           const products = { ...prevCart.products };
@@ -123,8 +124,8 @@ export const AppProvider = ({ children }) => {
               mrp: mrp,
               thumbnail: product.img1 || "/assets/images/no-img.png",
               discount: `${discountPercent}%`,
-              rating: "4.4",
-              total_reviews: "23,411",
+              rating: product.rating || "4.4",
+              total_reviews: product.total_reviews || "23,411",
             };
           }
 

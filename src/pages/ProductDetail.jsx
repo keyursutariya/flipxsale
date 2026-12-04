@@ -141,11 +141,11 @@ export const ProductDetail = () => {
   // Dynamic Document Title
   useEffect(() => {
     if (product) {
-      document.title = `${product.name} - - Online Bazar`;
+      document.title = `${product.name} - Flipcart`;
     }
     return () => {
       document.title =
-        "Online Shopping Site for Mobiles, Electronics, Furniture, Grocery, Lifestyle, Books & More. Best Offers!";
+        "Flipcart - Shop Mobiles, Electronics, Furniture, Grocery & More. Best Offers!";
     };
   }, [product]);
 

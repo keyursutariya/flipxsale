@@ -30,14 +30,26 @@ export const Payment = () => {
       .catch((err) => console.error("Error fetching payment settings:", err));
   }, []);
 
-  // Retrieve values from localStorage
+  // Calculate live totals from cart first so stale localStorage totals never cause a mismatch
+  const cartProducts = Object.values(cart.products || {});
+  const liveTotal = cartProducts.reduce(
+    (sum, p) => sum + Number(p.quantity || 1) * Math.round(Number(p.price || 0)),
+    0,
+  );
+  const liveMrp = cartProducts.reduce(
+    (sum, p) => sum + Number(p.quantity || 1) * Math.round(Number(p.mrp || p.price || 0)),
+    0,
+  );
+
   const actualTotal =
-    Number(localStorage.getItem("orderSummaryFinalTotal")) ||
-    cart.totalPrice ||
-    0;
+    liveTotal > 0
+      ? liveTotal
+      : Math.round(Number(localStorage.getItem("orderSummaryFinalTotal")) || 0);
 
   const totalMrp =
-    Number(localStorage.getItem("orderSummaryTotalMrp")) || actualTotal * 5;
+    liveMrp > 0
+      ? liveMrp
+      : Math.round(Number(localStorage.getItem("orderSummaryTotalMrp")) || actualTotal * 5);
 
   const cashbackAmount = Math.round(actualTotal * 0.4);
 
@@ -85,13 +97,13 @@ export const Payment = () => {
               initialAmount: Math.round(actualTotal * 100),
               note: {
                 type: "text",
-                message: "Paying Online Bazar",
+                message: "Paying Flipcart",
               },
               supportedInstruments: -1,
             },
             contact: {
               type: "EXTERNAL_MERCHANT",
-              name: "Online Bazar",
+              name: "Flipcart",
               vpa: upiId,
             },
           };
@@ -269,7 +281,7 @@ export const Payment = () => {
             <span>₹{cashbackAmount} Cashback on First Order!</span>
           </div>
           <p className="text-xs text-green-700 leading-relaxed font-medium">
-            Place your order on this Online Bazar product and get{" "}
+            Place your order on this Flipcart product and get{" "}
             <span className="font-bold text-green-800">₹{cashbackAmount}</span>{" "}
             cashback! Cashback will be credited to your original UPI payment
             method (QR/PhonePe/Paytm/Gpay) after your order is delivered to you.
@@ -279,7 +291,7 @@ export const Payment = () => {
         {/* Dynamic Breakdown Card */}
         <div className="bg-[#F1F5FF] border border-[#e1e9ff] rounded-xl p-4 flex flex-col gap-3 font-medium text-gray-800 text-sm shadow-sm">
           <div className="flex justify-between items-center text-gray-600 text-xs font-semibold">
-            <span>Price (1 item)</span>
+            <span>Price ({cart.totalCount || 1} item{(cart.totalCount || 1) === 1 ? "" : "s"})</span>
             <span>₹{actualTotal.toLocaleString("en-IN")}</span>
           </div>
           <div className="flex justify-between items-center text-green-600 text-xs font-semibold">
