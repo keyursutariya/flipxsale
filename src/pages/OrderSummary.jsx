@@ -321,7 +321,7 @@ export const OrderSummary = () => {
 
       {/* Terms Disclaimer */}
       <div className="px-4 py-4 text-[11px] text-gray-400 leading-normal mb-8">
-        By continuing with the order, you confirm that you are above 18 years of age, and you agree to Flipcart's{" "}
+        By continuing with the order, you confirm that you are above 18 years of age, and you agree to Vexora's{" "}
         <span className="text-blue-600 font-semibold cursor-pointer hover:underline">Terms of Use</span> and{" "}
         <span className="text-blue-600 font-semibold cursor-pointer hover:underline">Privacy Policy</span>.
       </div>

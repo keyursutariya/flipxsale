@@ -141,11 +141,11 @@ export const ProductDetail = () => {
   // Dynamic Document Title
   useEffect(() => {
     if (product) {
-      document.title = `${product.name} - Flipcart`;
+      document.title = `${product.name} - Vexora`;
     }
     return () => {
       document.title =
-        "Flipcart - Shop Mobiles, Electronics, Furniture, Grocery & More. Best Offers!";
+        "Vexora - Shop Smart • Live Better | Mobiles, Electronics, Furniture & More";
     };
   }, [product]);
 

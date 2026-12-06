@@ -135,7 +135,7 @@ export const Cart = () => {
                     <div className="flex items-center gap-2 mx-4 mb-2.5">
                       <img
                         className="w-[18px] h-[18px] object-contain"
-                        src="https://rukminim1.flixcart.com/www/40/40/promos/08/02/2024/63b2986a-2e31-4812-ae8a-cc676b233161.png?q=90"
+                        src="/images/express-icon.svg"
                         alt="express"
                       />
                       <span className="italic font-bold text-[#212121] tracking-wide">EXPRESS</span>
@@ -203,7 +203,7 @@ export const Cart = () => {
         <div className="mt-4 flex items-center justify-center gap-3 text-xs text-gray-500 bg-transparent border-none px-6 py-2 mx-4 my-6 text-left leading-normal">
           <img
             className="w-[28px] h-[28px] object-contain opacity-75"
-            src="https://rukminim1.flixcart.com/www/52/64/promos/13/02/2019/9b179a8a-a0e2-497b-bd44-20aa733dc0ec.png?q=90"
+            src="/images/secure-shield.svg"
             alt="secure"
           />
           <span className="font-semibold text-gray-600 text-[11px] leading-snug">

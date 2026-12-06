@@ -53,11 +53,11 @@ export const Sidebar = () => {
               </div>
               <span className="font-medium text-sm">User</span>
             </div>
-            <div className="w-6 h-6 rounded-full flex items-center justify-center overflow-hidden">
+            <div className="w-7 h-7 bg-white rounded-full flex items-center justify-center overflow-hidden p-0.5 shadow-sm">
               <img
                 className="w-full h-full object-contain"
-                src="/images/flipcart-icon.png"
-                alt="Flipcart Logo"
+                src="/images/vexora-icon.png"
+                alt="Vexora Logo"
               />
             </div>
           </div>
@@ -109,7 +109,7 @@ export const Sidebar = () => {
 
             <div className="flex items-center gap-3 mb-2 hover:bg-gray-50 rounded-lg px-2 py-1.5 cursor-pointer transition-colors duration-200">
               <i className="fa-light fa-compass text-gray-600"></i>
-              <span className="font-medium">More on Flipcart</span>
+              <span className="font-medium">More on Vexora</span>
             </div>
           </div>
 

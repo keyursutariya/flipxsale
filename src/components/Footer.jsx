@@ -8,7 +8,10 @@ export const Footer = () => {
         <div className="row g-2">
           {/* Column 1: Brand Info */}
           <div className="col-4 mb-3 mb-md-0">
-            <h5 className="font-bold text-sm mb-2 text-white">Flipcart</h5>
+            <h5 className="font-bold text-sm mb-1 text-white">Vexora</h5>
+            <p className="text-[10px] font-semibold tracking-wider text-orange-400 uppercase mb-1.5">
+              Shop Smart • Live Better
+            </p>
             <p className="text-gray-300 leading-relaxed" style={{ fontSize: "10.5px" }}>
               Shop the latest trends in fashion, electronics, and home goods. Experience fast delivery and secure payments with us.
             </p>
@@ -41,7 +44,7 @@ export const Footer = () => {
               </li>
               <li className="flex items-start gap-1.5">
                 <i className="bi bi-envelope-fill text-white text-xs mt-0.5"></i>
-                <span className="break-all">contact@flipcart.in</span>
+                <span className="break-all">contact@vexora.in</span>
               </li>
             </ul>
           </div>
@@ -52,7 +55,7 @@ export const Footer = () => {
         
         {/* Copyright */}
         <div className="text-center text-gray-400" style={{ fontSize: "11px" }}>
-          <p className="mb-0">© 2026 Flipcart. All rights reserved.</p>
+          <p className="mb-0">© 2026 Vexora. All rights reserved.</p>
         </div>
       </div>
     </footer>
