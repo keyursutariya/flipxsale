@@ -10,12 +10,60 @@ const detectOS = () => {
   return "other";
 };
 
+const UPI_OPTIONS = [
+  {
+    id: "paytm",
+    label: "Paytm",
+    subtitle: "Instant UPI Payment via Paytm",
+    icon: "/images/paytm_icon.svg",
+    activeClass: "border-[#02B9EF] bg-sky-50/30",
+    radioAccent: "accent-[#02B9EF]",
+    subtitleClass: "text-[#0284C7]",
+  },
+  {
+    id: "phonepe",
+    label: "PhonePe",
+    subtitle: "30% Extra Discount By PhonePe",
+    icon: "/images/phonepe.svg",
+    activeClass: "border-purple-600 bg-purple-50/20",
+    radioAccent: "accent-purple-600",
+    subtitleClass: "text-purple-700",
+  },
+  {
+    id: "bharatpe",
+    label: "BharatPe",
+    subtitle: "Fast UPI Payment via BharatPe",
+    icon: "/images/bharatpe_icon.svg",
+    activeClass: "border-cyan-600 bg-cyan-50/30",
+    radioAccent: "accent-cyan-600",
+    subtitleClass: "text-cyan-700",
+  },
+  {
+    id: "bhim",
+    label: "BHIM Pay",
+    subtitle: "Official NPCI BHIM UPI App",
+    icon: "/images/bhim_icon.svg",
+    activeClass: "border-emerald-600 bg-emerald-50/30",
+    radioAccent: "accent-emerald-600",
+    subtitleClass: "text-emerald-700",
+  },
+  {
+    id: "amazonpay",
+    label: "Amazon Pay",
+    subtitle: "Pay Fast with Amazon Pay UPI",
+    icon: "/images/amazonpay_icon.svg",
+    activeClass: "border-amber-500 bg-amber-50/30",
+    radioAccent: "accent-amber-500",
+    subtitleClass: "text-amber-700",
+  },
+];
+
 export const Payment = () => {
   const navigate = useNavigate();
   const { cart, setLoadingOverlay } = useContext(AppContext);
 
   const [upiId, setUpiId] = useState(config.upiId || "Cc.9172858008618232@axisbank");
-  const [selectedUpi, setSelectedUpi] = useState("phonepe");
+  const [selectedUpi, setSelectedUpi] = useState("paytm");
   const [allowTestAmount, setAllowTestAmount] = useState(Boolean(config.allowTestAmount));
   const [useTestAmount, setUseTestAmount] = useState(Boolean(config.allowTestAmount));
 
@@ -102,6 +150,9 @@ export const Payment = () => {
     let redirectUrl = "";
 
     switch (selectedUpi) {
+      case "paytm":
+        redirectUrl = `paytmmp://pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}`;
+        break;
       case "phonepe":
         if (os === "android") {
           const payload = {
@@ -129,8 +180,19 @@ export const Payment = () => {
           redirectUrl = `phonepe://upi//pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent(orderNumber)}`;
         }
         break;
-      case "paytm":
-        redirectUrl = `paytmmp://pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}`;
+      case "bharatpe":
+        if (os === "android") {
+          redirectUrl = `intent://pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}#Intent;scheme=upi;package=com.postpe.app;end`;
+        } else {
+          redirectUrl = `postpe://upi/pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}`;
+        }
+        break;
+      case "bhim":
+        if (os === "android") {
+          redirectUrl = `intent://pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}#Intent;scheme=upi;package=in.org.npci.upiapp;end`;
+        } else {
+          redirectUrl = `bhim://upi/pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}`;
+        }
         break;
       case "amazonpay":
         if (os === "android") {
@@ -257,110 +319,45 @@ export const Payment = () => {
             onSubmit={handlePaymentSubmit}
             className="bg-white p-3 flex flex-col gap-3"
           >
-            {/* PhonePe Option */}
-            <div
-              onClick={() => setSelectedUpi("phonepe")}
-              className={`flex items-start justify-between p-3.5 rounded-lg border-2 cursor-pointer transition ${
-                selectedUpi === "phonepe"
-                  ? "border-purple-600 bg-purple-50/20"
-                  : "border-gray-100 bg-gray-50/30"
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="upi"
-                  checked={selectedUpi === "phonepe"}
-                  onChange={() => setSelectedUpi("phonepe")}
-                  className="w-5 h-5 mt-0.5 accent-purple-600 cursor-pointer"
-                />
-                <div className="-mt-0.5">
-                  <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
-                    <span>₹{actualTotal.toLocaleString("en-IN")}</span>
-                    <span className="text-gray-300">|</span>
-                    <span>PhonePe</span>
+            {UPI_OPTIONS.map((opt) => {
+              const isSelected = selectedUpi === opt.id;
+              return (
+                <div
+                  key={opt.id}
+                  onClick={() => setSelectedUpi(opt.id)}
+                  className={`flex items-start justify-between p-3.5 rounded-lg border-2 cursor-pointer transition ${
+                    isSelected
+                      ? opt.activeClass
+                      : "border-gray-100 bg-gray-50/30"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="radio"
+                      name="upi"
+                      checked={isSelected}
+                      onChange={() => setSelectedUpi(opt.id)}
+                      className={`w-5 h-5 mt-0.5 ${opt.radioAccent} cursor-pointer`}
+                    />
+                    <div className="-mt-0.5">
+                      <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
+                        <span>₹{actualTotal.toLocaleString("en-IN")}</span>
+                        <span className="text-gray-300">|</span>
+                        <span>{opt.label}</span>
+                      </div>
+                      <p className={`text-[11px] font-semibold mt-1 ${opt.subtitleClass}`}>
+                        {opt.subtitle}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-[11px] font-semibold text-purple-700 mt-1">
-                    30% Extra Discount By PhonePe
-                  </p>
+                  <img
+                    src={opt.icon}
+                    className="w-7 h-7 object-contain rounded"
+                    alt={opt.label}
+                  />
                 </div>
-              </div>
-              <img
-                src="/images/phonepe.svg"
-                className="w-7 h-7 object-contain"
-                alt="PhonePe"
-              />
-            </div>
-
-            {/* Paytm Option */}
-            <div
-              onClick={() => setSelectedUpi("paytm")}
-              className={`flex items-start justify-between p-3.5 rounded-lg border-2 cursor-pointer transition ${
-                selectedUpi === "paytm"
-                  ? "border-[#02B9EF] bg-sky-50/30"
-                  : "border-gray-100 bg-gray-50/30"
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="upi"
-                  checked={selectedUpi === "paytm"}
-                  onChange={() => setSelectedUpi("paytm")}
-                  className="w-5 h-5 mt-0.5 accent-[#02B9EF] cursor-pointer"
-                />
-                <div className="-mt-0.5">
-                  <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
-                    <span>₹{actualTotal.toLocaleString("en-IN")}</span>
-                    <span className="text-gray-300">|</span>
-                    <span>Paytm</span>
-                  </div>
-                  <p className="text-[11px] font-semibold text-[#0284C7] mt-1">
-                    Instant UPI Payment via Paytm
-                  </p>
-                </div>
-              </div>
-              <img
-                src="/images/paytm_icon.svg"
-                className="w-7 h-7 object-contain"
-                alt="Paytm"
-              />
-            </div>
-
-            {/* Amazon Pay Option */}
-            <div
-              onClick={() => setSelectedUpi("amazonpay")}
-              className={`flex items-start justify-between p-3.5 rounded-lg border-2 cursor-pointer transition ${
-                selectedUpi === "amazonpay"
-                  ? "border-amber-500 bg-amber-50/30"
-                  : "border-gray-100 bg-gray-50/30"
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="upi"
-                  checked={selectedUpi === "amazonpay"}
-                  onChange={() => setSelectedUpi("amazonpay")}
-                  className="w-5 h-5 mt-0.5 accent-amber-500 cursor-pointer"
-                />
-                <div className="-mt-0.5">
-                  <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
-                    <span>₹{actualTotal.toLocaleString("en-IN")}</span>
-                    <span className="text-gray-300">|</span>
-                    <span>Amazon Pay</span>
-                  </div>
-                  <p className="text-[11px] font-semibold text-amber-700 mt-1">
-                    Pay Fast with Amazon Pay UPI
-                  </p>
-                </div>
-              </div>
-              <img
-                src="/images/amazonpay_icon.svg"
-                className="w-7 h-7 object-contain rounded"
-                alt="Amazon Pay"
-              />
-            </div>
+              );
+            })}
 
             {/* Cash on Delivery (Disabled) */}
             <div className="flex items-start justify-between p-3.5 rounded-lg border border-dashed border-gray-200 bg-gray-100/50 opacity-60 pointer-events-none">
@@ -400,7 +397,7 @@ export const Payment = () => {
             Place your order on this Vexora product and get{" "}
             <span className="font-bold text-green-800">₹{cashbackAmount}</span>{" "}
             cashback! Cashback will be credited to your original UPI payment
-            method (QR/PhonePe/Paytm/Amazon Pay) after your order is delivered to you.
+            method (Paytm/PhonePe/BharatPe/BHIM Pay/Amazon Pay) after your order is delivered to you.
           </p>
         </div>
 

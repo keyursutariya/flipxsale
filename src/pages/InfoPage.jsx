@@ -15,19 +15,56 @@ export const InfoPage = () => {
   const [contactEmail, setContactEmail] = useState("");
   const [contactSubject, setContactSubject] = useState("");
   const [contactMessage, setContactMessage] = useState("");
-  const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [contactErrors, setContactErrors] = useState({});
+
+  const validateContactForm = () => {
+    const errs = {};
+    const nameTrimmed = contactName.trim();
+    const emailTrimmed = contactEmail.trim();
+    const subjectTrimmed = contactSubject.trim();
+    const messageTrimmed = contactMessage.trim();
+
+    if (!nameTrimmed) {
+      errs.name = "Please enter your name.";
+    } else if (nameTrimmed.length < 2 || nameTrimmed.length > 100) {
+      errs.name = "Name must be between 2 and 100 characters.";
+    } else if (!/^[A-Za-z\s.'-]+$/.test(nameTrimmed)) {
+      errs.name = "Name can only contain letters, spaces, dots, apostrophes, and hyphens.";
+    }
+
+    if (!emailTrimmed) {
+      errs.email = "Please enter your email address.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed) || emailTrimmed.length > 120) {
+      errs.email = "Please enter a valid email address.";
+    }
+
+    if (subjectTrimmed.length > 150) {
+      errs.subject = "Subject cannot exceed 150 characters.";
+    }
+
+    if (!messageTrimmed) {
+      errs.message = "Please enter your message.";
+    } else if (messageTrimmed.length < 10) {
+      errs.message = "Message must be at least 10 characters.";
+    } else if (messageTrimmed.length > 1000) {
+      errs.message = "Message cannot exceed 1000 characters.";
+    }
+
+    setContactErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
-    setContactSubmitted(true);
+    if (!validateContactForm()) return;
     setTimeout(() => {
-      setContactSubmitted(false);
       setContactName("");
       setContactEmail("");
       setContactSubject("");
       setContactMessage("");
+      setContactErrors({});
       alert("Thank you! Your message has been sent successfully.");
-    }, 1000);
+    }, 300);
   };
 
   // Render content based on slug
@@ -125,7 +162,7 @@ export const InfoPage = () => {
 
             <div className="contact-form">
               <h2 className="text-sm font-bold text-gray-950 uppercase mb-3">Send Us a Message</h2>
-              <form onSubmit={handleContactSubmit} className="flex flex-col gap-4">
+              <form onSubmit={handleContactSubmit} noValidate className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <label htmlFor="name" className="text-xs font-bold text-gray-500 uppercase">
                     Your Name
@@ -133,11 +170,17 @@ export const InfoPage = () => {
                   <input
                     type="text"
                     id="name"
+                    minLength={2}
+                    maxLength={100}
                     value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
+                    onChange={(e) => {
+                      setContactName(e.target.value.slice(0, 100));
+                      if (contactErrors.name) setContactErrors((p) => ({ ...p, name: null }));
+                    }}
                     required
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-red-500"
+                    className={`border rounded-lg px-3 py-2 text-sm outline-none ${contactErrors.name ? "border-red-500" : "border-gray-300 focus:border-red-500"}`}
                   />
+                  {contactErrors.name && <p className="text-red-500 text-xs">{contactErrors.name}</p>}
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="email" className="text-xs font-bold text-gray-500 uppercase">
@@ -146,11 +189,16 @@ export const InfoPage = () => {
                   <input
                     type="email"
                     id="email"
+                    maxLength={120}
                     value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
+                    onChange={(e) => {
+                      setContactEmail(e.target.value.slice(0, 120));
+                      if (contactErrors.email) setContactErrors((p) => ({ ...p, email: null }));
+                    }}
                     required
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-red-500"
+                    className={`border rounded-lg px-3 py-2 text-sm outline-none ${contactErrors.email ? "border-red-500" : "border-gray-300 focus:border-red-500"}`}
                   />
+                  {contactErrors.email && <p className="text-red-500 text-xs">{contactErrors.email}</p>}
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="subject" className="text-xs font-bold text-gray-500 uppercase">
@@ -159,10 +207,15 @@ export const InfoPage = () => {
                   <input
                     type="text"
                     id="subject"
+                    maxLength={150}
                     value={contactSubject}
-                    onChange={(e) => setContactSubject(e.target.value)}
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-red-500"
+                    onChange={(e) => {
+                      setContactSubject(e.target.value.slice(0, 150));
+                      if (contactErrors.subject) setContactErrors((p) => ({ ...p, subject: null }));
+                    }}
+                    className={`border rounded-lg px-3 py-2 text-sm outline-none ${contactErrors.subject ? "border-red-500" : "border-gray-300 focus:border-red-500"}`}
                   />
+                  {contactErrors.subject && <p className="text-red-500 text-xs">{contactErrors.subject}</p>}
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="message" className="text-xs font-bold text-gray-500 uppercase">
@@ -171,11 +224,17 @@ export const InfoPage = () => {
                   <textarea
                     id="message"
                     rows="4"
+                    minLength={10}
+                    maxLength={1000}
                     value={contactMessage}
-                    onChange={(e) => setContactMessage(e.target.value)}
+                    onChange={(e) => {
+                      setContactMessage(e.target.value.slice(0, 1000));
+                      if (contactErrors.message) setContactErrors((p) => ({ ...p, message: null }));
+                    }}
                     required
-                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-red-500 resize-none"
+                    className={`border rounded-lg px-3 py-2 text-sm outline-none resize-none ${contactErrors.message ? "border-red-500" : "border-gray-300 focus:border-red-500"}`}
                   ></textarea>
+                  {contactErrors.message && <p className="text-red-500 text-xs">{contactErrors.message}</p>}
                 </div>
                 <button
                   type="submit"

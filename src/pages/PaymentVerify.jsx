@@ -13,8 +13,10 @@ export const PaymentVerify = () => {
   const pendingUpiLink = localStorage.getItem("pendingUpiLink") || "";
 
   const payTypeLabels = {
-    phonepe: "PhonePe",
     paytm: "Paytm",
+    phonepe: "PhonePe",
+    bharatpe: "BharatPe",
+    bhim: "BHIM Pay",
     amazonpay: "Amazon Pay",
   };
   const payTypeLabel = payTypeLabels[payType.toLowerCase()] || payType;

@@ -1,4 +1,4 @@
-﻿import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
 
@@ -80,18 +80,79 @@ export const AddEditAddress = () => {
   }, [isEditMode, editId, addresses]);
 
   // Form validator
+  const validateField = (field, value, currentValues = {}) => {
+    const val = (value ?? "").toString().trim();
+    switch (field) {
+      case "fullName":
+        if (!val) return "Please provide your full name.";
+        if (val.length < 2) return "Full name must be at least 2 characters.";
+        if (val.length > 100) return "Full name cannot exceed 100 characters.";
+        if (!/^[A-Za-z\s.'-]+$/.test(val)) return "Full name can only contain letters, spaces, dots, apostrophes, and hyphens.";
+        return null;
+      case "phone":
+        if (!val) return "Please provide your 10-digit phone number.";
+        if (!/^[6-9]\d{9}$/.test(val)) return "Please enter a valid 10-digit mobile number starting with 6-9.";
+        return null;
+      case "altPhone": {
+        if (!val) return null;
+        if (!/^[6-9]\d{9}$/.test(val)) return "Alternate phone must be a valid 10-digit mobile number starting with 6-9.";
+        const primary = (currentValues.phone ?? phone ?? "").toString().trim();
+        if (primary && val === primary) return "Alternate phone must be different from primary phone.";
+        return null;
+      }
+      case "pincode":
+        if (!val) return "Please provide your 6-digit pincode.";
+        if (!/^[1-9]\d{5}$/.test(val)) return "Please enter a valid 6-digit Indian pincode.";
+        return null;
+      case "state":
+        if (!val) return "Please select your state.";
+        if (!INDIAN_STATES.includes(val)) return "Please select a valid state from the list.";
+        return null;
+      case "city":
+        if (!val) return "Please provide your city.";
+        if (val.length < 2) return "City name must be at least 2 characters.";
+        if (val.length > 60) return "City name cannot exceed 60 characters.";
+        if (!/^[A-Za-z\s.'-]+$/.test(val)) return "City name can only contain letters and spaces.";
+        return null;
+      case "house":
+        if (!val) return "Please provide house no. / building name.";
+        if (val.length < 2) return "House no. / building name must be at least 2 characters.";
+        if (val.length > 120) return "House no. / building name cannot exceed 120 characters.";
+        return null;
+      case "road":
+        if (!val) return "Please provide road name, area, or colony.";
+        if (val.length < 3) return "Road / area / colony must be at least 3 characters.";
+        if (val.length > 150) return "Road / area / colony cannot exceed 150 characters.";
+        return null;
+      case "landmark":
+        if (!val) return null;
+        if (val.length < 2) return "Landmark must be at least 2 characters.";
+        if (val.length > 120) return "Landmark cannot exceed 120 characters.";
+        return null;
+      default:
+        return null;
+    }
+  };
+
   const validateForm = () => {
+    const fields = { fullName, phone, altPhone, pincode, state, city, house, road, landmark };
     const newErrors = {};
-    if (!fullName.trim()) newErrors.fullName = "Please provide your full name.";
-    if (!/^\d{10}$/.test(phone.trim())) newErrors.phone = "Please provide a valid 10-digit phone number.";
-    if (!pincode.trim()) newErrors.pincode = "Please provide pincode.";
-    if (!city.trim()) newErrors.city = "Please provide city.";
-    if (!state.trim()) newErrors.state = "Please select state.";
-    if (!house.trim()) newErrors.house = "Please provide house no / building name.";
-    if (!road.trim()) newErrors.road = "Please provide the necessary details.";
+    Object.keys(fields).forEach((key) => {
+      const err = validateField(key, fields[key], fields);
+      if (err) newErrors[key] = err;
+    });
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const firstErrorKey = Object.keys(newErrors)[0];
+    if (firstErrorKey) {
+      const el = document.getElementById(firstErrorKey);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus();
+      }
+      return false;
+    }
+    return true;
   };
 
   const handleSubmit = (e) => {
@@ -99,15 +160,15 @@ export const AddEditAddress = () => {
     if (!validateForm()) return;
 
     const addressData = {
-      name: fullName,
-      number: phone,
-      alternateNumber: altPhone,
-      pincode,
-      state,
-      city,
-      house,
-      road,
-      landmark,
+      name: fullName.trim(),
+      number: phone.trim(),
+      alternateNumber: altPhone.trim(),
+      pincode: pincode.trim(),
+      state: state.trim(),
+      city: city.trim(),
+      house: house.trim(),
+      road: road.trim(),
+      landmark: landmark.trim(),
       type: addressType
     };
 
@@ -175,15 +236,27 @@ export const AddEditAddress = () => {
 
   const handleConfirmLocation = () => {
     if (geocodedData) {
-      setHouse(geocodedData.house_number || "");
-      
+      const nextHouse = (geocodedData.house_number || "").slice(0, 120);
       const roadName = geocodedData.street || geocodedData.name || "";
       const districtName = geocodedData.suburb || geocodedData.district || "";
-      setRoad([roadName, districtName].filter(Boolean).join(", "));
-      
-      setCity(geocodedData.city || geocodedData.county || geocodedData.town || "");
-      setState(geocodedData.state || "");
-      setPincode(geocodedData.postcode || "");
+      const nextRoad = [roadName, districtName].filter(Boolean).join(", ").slice(0, 150);
+      const nextCity = (geocodedData.city || geocodedData.county || geocodedData.town || "").slice(0, 60);
+      const nextState = geocodedData.state || "";
+      const nextPincode = (geocodedData.postcode || "").replace(/\D/g, "").slice(0, 6);
+
+      setHouse(nextHouse);
+      setRoad(nextRoad);
+      setCity(nextCity);
+      setState(nextState);
+      setPincode(nextPincode);
+      setErrors((prev) => ({
+        ...prev,
+        house: null,
+        road: null,
+        city: null,
+        state: null,
+        pincode: null,
+      }));
     }
     setShowConfirmModal(false);
   };
@@ -216,19 +289,25 @@ export const AddEditAddress = () => {
         />
       </div>
 
-      <form id="addressForm" onSubmit={handleSubmit} className="space-y-5 p-4 pb-20">
+      <form id="addressForm" onSubmit={handleSubmit} noValidate className="space-y-5 p-4 pb-20">
         {/* Full Name */}
         <div className="relative">
           <input
             type="text"
             id="fullName"
+            minLength={2}
+            maxLength={100}
             value={fullName}
             onChange={(e) => {
-              setFullName(e.target.value);
-              if (errors.fullName) setErrors((p) => ({ ...p, fullName: null }));
+              const val = e.target.value.slice(0, 100);
+              setFullName(val);
+              if (errors.fullName) setErrors((p) => ({ ...p, fullName: validateField("fullName", val) }));
             }}
             onFocus={() => setFocusedField("fullName")}
-            onBlur={() => setFocusedField(null)}
+            onBlur={() => {
+              setFocusedField(null);
+              setErrors((p) => ({ ...p, fullName: validateField("fullName", fullName) }));
+            }}
             className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
               errors.fullName ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
             }`}
@@ -247,15 +326,21 @@ export const AddEditAddress = () => {
         {/* Phone */}
         <div className="relative">
           <input
-            type="number"
+            type="tel"
+            inputMode="numeric"
             id="phone"
+            maxLength={10}
             value={phone}
             onChange={(e) => {
-              setPhone(e.target.value);
-              if (errors.phone) setErrors((p) => ({ ...p, phone: null }));
+              const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+              setPhone(digits);
+              if (errors.phone) setErrors((p) => ({ ...p, phone: validateField("phone", digits) }));
             }}
             onFocus={() => setFocusedField("phone")}
-            onBlur={() => setFocusedField(null)}
+            onBlur={() => {
+              setFocusedField(null);
+              setErrors((p) => ({ ...p, phone: validateField("phone", phone) }));
+            }}
             className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
               errors.phone ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
             }`}
@@ -266,7 +351,7 @@ export const AddEditAddress = () => {
               isFloating("phone", phone) ? "floating -top-2.5 text-xs text-flip-blue" : "text-gray-500"
             } ${errors.phone ? "text-red-500" : ""}`}
           >
-            Phone number (Required)*
+            Phone number (10 digits, Required)*
           </label>
           {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
           
@@ -285,22 +370,34 @@ export const AddEditAddress = () => {
         {showAltPhone && (
           <div className="relative animate-fadeIn">
             <input
-              type="number"
+              type="tel"
+              inputMode="numeric"
               id="altPhone"
+              maxLength={10}
               value={altPhone}
-              onChange={(e) => setAltPhone(e.target.value)}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                setAltPhone(digits);
+                if (errors.altPhone) setErrors((p) => ({ ...p, altPhone: validateField("altPhone", digits, { phone }) }));
+              }}
               onFocus={() => setFocusedField("altPhone")}
-              onBlur={() => setFocusedField(null)}
-              className="w-full border border-gray-300 rounded-md px-3 py-3.5 text-sm focus:border-flip-blue focus:outline-none transition-all duration-200"
+              onBlur={() => {
+                setFocusedField(null);
+                setErrors((p) => ({ ...p, altPhone: validateField("altPhone", altPhone, { phone }) }));
+              }}
+              className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
+                errors.altPhone ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
+              }`}
             />
             <label
               htmlFor="altPhone"
               className={`absolute left-3 top-3 text-sm transition-all duration-200 pointer-events-none bg-white px-1 ${
                 isFloating("altPhone", altPhone) ? "floating -top-2.5 text-xs text-flip-blue" : "text-gray-500"
-              }`}
+              } ${errors.altPhone ? "text-red-500" : ""}`}
             >
-              Alternate phone number (Optional)
+              Alternate phone number (10 digits, Optional)
             </label>
+            {errors.altPhone && <p className="text-red-500 text-xs mt-1">{errors.altPhone}</p>}
           </div>
         )}
 
@@ -308,15 +405,21 @@ export const AddEditAddress = () => {
         <div className="flex gap-2">
           <div className="relative flex-1">
             <input
-              type="number"
+              type="tel"
+              inputMode="numeric"
               id="pincode"
+              maxLength={6}
               value={pincode}
               onChange={(e) => {
-                setPincode(e.target.value);
-                if (errors.pincode) setErrors((p) => ({ ...p, pincode: null }));
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+                setPincode(digits);
+                if (errors.pincode) setErrors((p) => ({ ...p, pincode: validateField("pincode", digits) }));
               }}
               onFocus={() => setFocusedField("pincode")}
-              onBlur={() => setFocusedField(null)}
+              onBlur={() => {
+                setFocusedField(null);
+                setErrors((p) => ({ ...p, pincode: validateField("pincode", pincode) }));
+              }}
               className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
                 errors.pincode ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
               }`}
@@ -327,7 +430,7 @@ export const AddEditAddress = () => {
                 isFloating("pincode", pincode) ? "floating -top-2.5 text-xs text-flip-blue" : "text-gray-500"
               } ${errors.pincode ? "text-red-500" : ""}`}
             >
-              Pincode (Required)*
+              Pincode (6 digits, Required)*
             </label>
           </div>
 
@@ -378,13 +481,19 @@ export const AddEditAddress = () => {
             <input
               type="text"
               id="city"
+              minLength={2}
+              maxLength={60}
               value={city}
               onChange={(e) => {
-                setCity(e.target.value);
-                if (errors.city) setErrors((p) => ({ ...p, city: null }));
+                const val = e.target.value.slice(0, 60);
+                setCity(val);
+                if (errors.city) setErrors((p) => ({ ...p, city: validateField("city", val) }));
               }}
               onFocus={() => setFocusedField("city")}
-              onBlur={() => setFocusedField(null)}
+              onBlur={() => {
+                setFocusedField(null);
+                setErrors((p) => ({ ...p, city: validateField("city", city) }));
+              }}
               className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
                 errors.city ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
               }`}
@@ -406,13 +515,19 @@ export const AddEditAddress = () => {
           <input
             type="text"
             id="house"
+            minLength={2}
+            maxLength={120}
             value={house}
             onChange={(e) => {
-              setHouse(e.target.value);
-              if (errors.house) setErrors((p) => ({ ...p, house: null }));
+              const val = e.target.value.slice(0, 120);
+              setHouse(val);
+              if (errors.house) setErrors((p) => ({ ...p, house: validateField("house", val) }));
             }}
             onFocus={() => setFocusedField("house")}
-            onBlur={() => setFocusedField(null)}
+            onBlur={() => {
+              setFocusedField(null);
+              setErrors((p) => ({ ...p, house: validateField("house", house) }));
+            }}
             className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
               errors.house ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
             }`}
@@ -433,13 +548,19 @@ export const AddEditAddress = () => {
           <input
             type="text"
             id="road"
+            minLength={3}
+            maxLength={150}
             value={road}
             onChange={(e) => {
-              setRoad(e.target.value);
-              if (errors.road) setErrors((p) => ({ ...p, road: null }));
+              const val = e.target.value.slice(0, 150);
+              setRoad(val);
+              if (errors.road) setErrors((p) => ({ ...p, road: validateField("road", val) }));
             }}
             onFocus={() => setFocusedField("road")}
-            onBlur={() => setFocusedField(null)}
+            onBlur={() => {
+              setFocusedField(null);
+              setErrors((p) => ({ ...p, road: validateField("road", road) }));
+            }}
             className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
               errors.road ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
             }`}
@@ -471,20 +592,31 @@ export const AddEditAddress = () => {
             <input
               type="text"
               id="landmark"
+              maxLength={120}
               value={landmark}
-              onChange={(e) => setLandmark(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value.slice(0, 120);
+                setLandmark(val);
+                if (errors.landmark) setErrors((p) => ({ ...p, landmark: validateField("landmark", val) }));
+              }}
               onFocus={() => setFocusedField("landmark")}
-              onBlur={() => setFocusedField(null)}
-              className="w-full border border-gray-300 rounded-md px-3 py-3.5 text-sm focus:border-flip-blue focus:outline-none transition-all duration-200"
+              onBlur={() => {
+                setFocusedField(null);
+                setErrors((p) => ({ ...p, landmark: validateField("landmark", landmark) }));
+              }}
+              className={`w-full border rounded-md px-3 py-3.5 text-sm focus:outline-none transition-all duration-200 ${
+                errors.landmark ? "border-red-500" : "border-gray-300 focus:border-flip-blue"
+              }`}
             />
             <label
               htmlFor="landmark"
               className={`absolute left-3 top-3 text-sm transition-all duration-200 pointer-events-none bg-white px-1 ${
                 isFloating("landmark", landmark) ? "floating -top-2.5 text-xs text-flip-blue" : "text-gray-500"
-              }`}
+              } ${errors.landmark ? "text-red-500" : ""}`}
             >
               Nearby Famous Shop/Mall/Landmark (Optional)
             </label>
+            {errors.landmark && <p className="text-red-500 text-xs mt-1">{errors.landmark}</p>}
           </div>
         )}
 

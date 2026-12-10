@@ -41,8 +41,26 @@ export const Settings = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
     setMessage({ type: "", text: "" });
+
+    const keyId = razorpayKeyId.trim();
+    const keySecret = razorpayKeySecret.trim();
+    const cleanUpi = upiId.trim();
+
+    if (!/^rzp_(live|test)_[A-Za-z0-9]{8,}$/.test(keyId)) {
+      setMessage({ type: "error", text: "Please enter a valid Razorpay Key ID (e.g. rzp_live_...)." });
+      return;
+    }
+    if (keySecret.length < 8 || keySecret.length > 100) {
+      setMessage({ type: "error", text: "Razorpay Key Secret must be between 8 and 100 characters." });
+      return;
+    }
+    if (!/^[a-zA-Z0-9._-]{2,100}@[a-zA-Z]{2,64}$/.test(cleanUpi)) {
+      setMessage({ type: "error", text: "Please enter a valid Receiver UPI Address (e.g. name@axisbank)." });
+      return;
+    }
+
+    setLoading(true);
 
     fetch("/api/admin/settings", {
       method: "POST",
@@ -50,13 +68,13 @@ export const Settings = () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        razorpayKeyId,
-        razorpayKeySecret,
-        facebookPixelId,
-        googleAnalyticsId,
-        googleAdsId,
-        googleTagManagerId,
-        upiId,
+        razorpayKeyId: keyId,
+        razorpayKeySecret: keySecret,
+        facebookPixelId: facebookPixelId.trim(),
+        googleAnalyticsId: googleAnalyticsId.trim(),
+        googleAdsId: googleAdsId.trim(),
+        googleTagManagerId: googleTagManagerId.trim(),
+        upiId: cleanUpi,
       }),
     })
       .then((res) => {
@@ -211,13 +229,14 @@ export const Settings = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. chintanchovatiya@ybl"
+                  maxLength={100}
+                  placeholder="e.g. Cc.9172858008618232@axisbank"
                   className="w-full h-11 border border-gray-300 rounded-[4px] px-3 text-xs outline-none focus:border-flip-blue transition bg-white"
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
                 />
                 <p className="text-[10px] text-gray-400 mt-1 leading-normal">
-                  Payments from PhonePe, Paytm, and Amazon Pay will be routed directly to this UPI ID.
+                  Payments from Paytm, PhonePe, BharatPe, BHIM Pay, and Amazon Pay will be routed directly to this UPI ID.
                 </p>
               </div>
             </div>

@@ -39,8 +39,10 @@ export const OrderSuccess = () => {
   const orderId = localStorage.getItem("successOrderNumber") || "OD" + Math.floor(1000000000 + Math.random() * 9000000000);
   const rawPayType = localStorage.getItem("successPayType") || "UPI";
   const payTypeLabels = {
-    phonepe: "PhonePe",
     paytm: "Paytm",
+    phonepe: "PhonePe",
+    bharatpe: "BharatPe",
+    bhim: "BHIM Pay",
     amazonpay: "Amazon Pay",
   };
   const payType = payTypeLabels[rawPayType.toLowerCase()] || rawPayType;
