@@ -46,6 +46,12 @@ const initialConfig = {
     import.meta.env.GOOGLE_TAG_MANAGER_ID ||
     import.meta.env.VITE_GOOGLE_TAG_MANAGER_ID ||
     "",
+
+  // Test Amount Mode (₹1 testing)
+  allowTestAmount:
+    (import.meta.env.ALLOW_TEST_AMOUNT ||
+      import.meta.env.VITE_ALLOW_TEST_AMOUNT ||
+      "false") === "true",
 };
 
 // Singleton config object accessible everywhere
@@ -95,7 +101,28 @@ export const loadConfig = async () => {
         if (data.googleAdsId) config.googleAdsId = data.googleAdsId;
         if (data.googleAnalyticsId) config.googleAnalyticsId = data.googleAnalyticsId;
         if (data.googleTagManagerId) config.googleTagManagerId = data.googleTagManagerId;
+      }
 
+      // 3. Fetch runtime ALLOW_TEST_AMOUNT flag from /api/payment/config
+      const envAllowTest =
+        import.meta.env.ALLOW_TEST_AMOUNT ?? import.meta.env.VITE_ALLOW_TEST_AMOUNT;
+      try {
+        const resPaymentCfg = await fetch("/api/payment/config");
+        if (resPaymentCfg.ok) {
+          const paymentCfg = await resPaymentCfg.json();
+          if (typeof paymentCfg.allowTestAmount === "boolean") {
+            if (import.meta.env.DEV || envAllowTest === undefined) {
+              config.allowTestAmount = paymentCfg.allowTestAmount;
+            } else if (paymentCfg.allowTestAmount === true) {
+              config.allowTestAmount = true;
+            }
+          }
+        }
+      } catch {
+        // Ignore if payment config endpoint is unavailable
+      }
+
+      if (data || envAllowTest !== undefined) {
         listeners.forEach((callback) => {
           try {
             callback(config);

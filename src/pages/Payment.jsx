@@ -16,13 +16,19 @@ export const Payment = () => {
 
   const [upiId, setUpiId] = useState(config.upiId || "Cc.9172858008618232@axisbank");
   const [selectedUpi, setSelectedUpi] = useState("phonepe");
+  const [allowTestAmount, setAllowTestAmount] = useState(Boolean(config.allowTestAmount));
+  const [useTestAmount, setUseTestAmount] = useState(Boolean(config.allowTestAmount));
 
-  // Fetch settings to ensure dynamic UPI ID is updated from service .env
+  // Fetch settings to ensure dynamic UPI ID and test amount config are updated
   useEffect(() => {
     loadConfig()
       .then((data) => {
         if (data && data.upiId) {
           setUpiId(data.upiId);
+        }
+        if (data && typeof data.allowTestAmount === "boolean") {
+          setAllowTestAmount(data.allowTestAmount);
+          setUseTestAmount(data.allowTestAmount);
         }
       })
       .catch((err) => console.error("Error fetching payment settings:", err));
@@ -39,24 +45,27 @@ export const Payment = () => {
     0,
   );
 
-  const actualTotal =
+  const cartTotal =
     liveTotal > 0
       ? liveTotal
       : Math.round(Number(localStorage.getItem("orderSummaryFinalTotal")) || 0);
 
+  const isTestModeActive = allowTestAmount && useTestAmount && cartTotal > 0;
+  const actualTotal = isTestModeActive ? 1 : cartTotal;
+
   const totalMrp =
     liveMrp > 0
       ? liveMrp
-      : Math.round(Number(localStorage.getItem("orderSummaryTotalMrp")) || actualTotal * 5);
+      : Math.round(Number(localStorage.getItem("orderSummaryTotalMrp")) || cartTotal * 5);
 
   const cashbackAmount = Math.round(actualTotal * 0.4);
 
   // Redirect to Home if there is no valid payable total
   useEffect(() => {
-    if (actualTotal <= 0) {
+    if (cartTotal <= 0) {
       navigate("/");
     }
-  }, [actualTotal, navigate]);
+  }, [cartTotal, navigate]);
 
   // Disable right-click & common dev tools inside this page for extra security
   useEffect(() => {
@@ -205,6 +214,29 @@ export const Payment = () => {
 
       {/* Main Container */}
       <div className="p-3 flex flex-col gap-3 mt-1">
+        {/* Test Amount Mode Banner */}
+        {allowTestAmount && (
+          <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div className="text-xs text-amber-900">
+              <p className="font-bold m-0">
+                Test Mode {isTestModeActive ? "Active (₹1)" : "Paused"}
+              </p>
+              <p className="text-[11px] text-amber-700 m-0 mt-0.5">
+                {isTestModeActive
+                  ? `Paying ₹1 test amount (Cart total: ₹${cartTotal.toLocaleString("en-IN")})`
+                  : `Paying full cart amount: ₹${cartTotal.toLocaleString("en-IN")}`}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUseTestAmount((prev) => !prev)}
+              className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-amber-400 bg-white text-amber-900 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+            >
+              {isTestModeActive ? `Use ₹${cartTotal}` : "Use ₹1 Test"}
+            </button>
+          </div>
+        )}
+
         {/* Payment Options Header & Options */}
         <div className="bg-[#F5F5F5] rounded-xl overflow-hidden border border-gray-200/80">
           <div className="bg-white px-4 py-3 border-b border-gray-100 flex items-center justify-between">
