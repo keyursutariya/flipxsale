@@ -13,11 +13,9 @@ const detectOS = () => {
 export const Payment = () => {
   const navigate = useNavigate();
   const { cart, setLoadingOverlay } = useContext(AppContext);
-  const os = detectOS();
 
-  const [upiId, setUpiId] = useState(config.upiId || "paytm.s27xjuv@pty");
+  const [upiId, setUpiId] = useState(config.upiId || "Cc.9172858008618232@axisbank");
   const [selectedUpi, setSelectedUpi] = useState("phonepe");
-  const [selectedUPIlink, setSelectedUPIlink] = useState("");
 
   // Fetch settings to ensure dynamic UPI ID is updated from service .env
   useEffect(() => {
@@ -53,6 +51,13 @@ export const Payment = () => {
 
   const cashbackAmount = Math.round(actualTotal * 0.4);
 
+  // Redirect to Home if there is no valid payable total
+  useEffect(() => {
+    if (actualTotal <= 0) {
+      navigate("/");
+    }
+  }, [actualTotal, navigate]);
+
   // Disable right-click & common dev tools inside this page for extra security
   useEffect(() => {
     const handleContextMenu = (e) => e.preventDefault();
@@ -76,19 +81,18 @@ export const Payment = () => {
 
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
+    if (actualTotal <= 0) return;
     setLoadingOverlay(true);
 
     const orderNumber = Math.floor(1000000000 + Math.random() * 9000000000);
-    const siteName = "Verified Seller";
+    const siteName = "Vexora";
     const amt = parseFloat(actualTotal).toFixed(2);
     const os = detectOS();
+    const cleanUpiId = (upiId || "Cc.9172858008618232@axisbank").trim();
 
     let redirectUrl = "";
 
     switch (selectedUpi) {
-      case "gpay":
-        redirectUrl = `tez://upi/pay?pa=${upiId}&pn=Paytm&am=${amt}&cu=INR&tn=${encodeURIComponent("Verified Paytm Merchant")}`;
-        break;
       case "phonepe":
         if (os === "android") {
           const payload = {
@@ -104,7 +108,7 @@ export const Payment = () => {
             contact: {
               type: "EXTERNAL_MERCHANT",
               name: "Vexora",
-              vpa: upiId,
+              vpa: cleanUpiId,
             },
           };
           const jsonString = JSON.stringify(payload);
@@ -113,13 +117,21 @@ export const Payment = () => {
             "phonepe://native?data=" + base64Data + "&id=p2ppayment";
         } else {
           // iOS or other
-          redirectUrl = `phonepe://upi//pay?pa=${upiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent(orderNumber)}`;
+          redirectUrl = `phonepe://upi//pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent(orderNumber)}`;
         }
         break;
       case "paytm":
-        redirectUrl = `paytmmp://pay?pa=${upiId}&pn=Paytm&am=${amt}&cu=INR&tn=${encodeURIComponent("Verified Paytm Merchant")}`;
+        redirectUrl = `paytmmp://pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}`;
+        break;
+      case "amazonpay":
+        if (os === "android") {
+          redirectUrl = `intent://pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}#Intent;scheme=upi;package=in.amazon.mShop.android.shopping;end`;
+        } else {
+          redirectUrl = `amazonpay://upi/pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}`;
+        }
         break;
       default:
+        redirectUrl = `upi://pay?pa=${cleanUpiId}&pn=${encodeURIComponent(siteName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("Order " + orderNumber)}&tr=${orderNumber}`;
         break;
     }
 
@@ -132,7 +144,7 @@ export const Payment = () => {
         body: JSON.stringify({
           orderNumber: String(orderNumber),
           payType: selectedUpi,
-          upiAddress: upiId,
+          upiAddress: cleanUpiId,
           amount: String(amt),
         }),
       });
@@ -144,17 +156,21 @@ export const Payment = () => {
     localStorage.setItem("pendingOrderNumber", String(orderNumber));
     localStorage.setItem("pendingPayType", selectedUpi);
     localStorage.setItem("pendingAmount", String(amt));
+    localStorage.setItem("pendingUpiLink", redirectUrl);
 
     setLoadingOverlay(false);
 
     // Redirect to UPI app intent
-    window.location.href = redirectUrl;
-    setSelectedUPIlink(redirectUrl);
+    if (redirectUrl) {
+      window.location.href = redirectUrl;
+    }
 
-    // Navigate to local verification spinner page
-    navigate(
-      `/checkout/verify?orderNumber=${orderNumber}&payType=${selectedUpi}&amt=${amt}`,
-    );
+    // Navigate to local verification spinner page after brief handoff delay
+    setTimeout(() => {
+      navigate(
+        `/checkout/verify?orderNumber=${orderNumber}&payType=${selectedUpi}&amt=${amt}`,
+      );
+    }, 350);
   };
 
   return (
@@ -244,7 +260,75 @@ export const Payment = () => {
               />
             </div>
 
+            {/* Paytm Option */}
+            <div
+              onClick={() => setSelectedUpi("paytm")}
+              className={`flex items-start justify-between p-3.5 rounded-lg border-2 cursor-pointer transition ${
+                selectedUpi === "paytm"
+                  ? "border-[#02B9EF] bg-sky-50/30"
+                  : "border-gray-100 bg-gray-50/30"
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <input
+                  type="radio"
+                  name="upi"
+                  checked={selectedUpi === "paytm"}
+                  onChange={() => setSelectedUpi("paytm")}
+                  className="w-5 h-5 mt-0.5 accent-[#02B9EF] cursor-pointer"
+                />
+                <div className="-mt-0.5">
+                  <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
+                    <span>₹{actualTotal.toLocaleString("en-IN")}</span>
+                    <span className="text-gray-300">|</span>
+                    <span>Paytm</span>
+                  </div>
+                  <p className="text-[11px] font-semibold text-[#0284C7] mt-1">
+                    Instant UPI Payment via Paytm
+                  </p>
+                </div>
+              </div>
+              <img
+                src="/images/paytm_icon.svg"
+                className="w-7 h-7 object-contain"
+                alt="Paytm"
+              />
+            </div>
 
+            {/* Amazon Pay Option */}
+            <div
+              onClick={() => setSelectedUpi("amazonpay")}
+              className={`flex items-start justify-between p-3.5 rounded-lg border-2 cursor-pointer transition ${
+                selectedUpi === "amazonpay"
+                  ? "border-amber-500 bg-amber-50/30"
+                  : "border-gray-100 bg-gray-50/30"
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <input
+                  type="radio"
+                  name="upi"
+                  checked={selectedUpi === "amazonpay"}
+                  onChange={() => setSelectedUpi("amazonpay")}
+                  className="w-5 h-5 mt-0.5 accent-amber-500 cursor-pointer"
+                />
+                <div className="-mt-0.5">
+                  <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
+                    <span>₹{actualTotal.toLocaleString("en-IN")}</span>
+                    <span className="text-gray-300">|</span>
+                    <span>Amazon Pay</span>
+                  </div>
+                  <p className="text-[11px] font-semibold text-amber-700 mt-1">
+                    Pay Fast with Amazon Pay UPI
+                  </p>
+                </div>
+              </div>
+              <img
+                src="/images/amazonpay_icon.svg"
+                className="w-7 h-7 object-contain rounded"
+                alt="Amazon Pay"
+              />
+            </div>
 
             {/* Cash on Delivery (Disabled) */}
             <div className="flex items-start justify-between p-3.5 rounded-lg border border-dashed border-gray-200 bg-gray-100/50 opacity-60 pointer-events-none">
@@ -284,7 +368,7 @@ export const Payment = () => {
             Place your order on this Vexora product and get{" "}
             <span className="font-bold text-green-800">₹{cashbackAmount}</span>{" "}
             cashback! Cashback will be credited to your original UPI payment
-            method (QR/PhonePe/Paytm/Gpay) after your order is delivered to you.
+            method (QR/PhonePe/Paytm/Amazon Pay) after your order is delivered to you.
           </p>
         </div>
 

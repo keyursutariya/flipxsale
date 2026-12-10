@@ -23,7 +23,7 @@ const initialConfig = {
   upiId:
     import.meta.env.UPI_ID ||
     import.meta.env.VITE_UPI_ID ||
-    "paytm.s3wd4g4@pty",
+    "Cc.9172858008618232@axisbank",
 
   // Meta Pixel / Facebook Ads
   facebookPixelId:

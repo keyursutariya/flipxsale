@@ -10,6 +10,14 @@ export const PaymentVerify = () => {
   const orderNumber = searchParams.get("orderNumber") || localStorage.getItem("pendingOrderNumber") || "OD" + Math.floor(Math.random() * 1000000000);
   const payType = searchParams.get("payType") || localStorage.getItem("pendingPayType") || "UPI";
   const amount = searchParams.get("amt") || localStorage.getItem("pendingAmount") || "0";
+  const pendingUpiLink = localStorage.getItem("pendingUpiLink") || "";
+
+  const payTypeLabels = {
+    phonepe: "PhonePe",
+    paytm: "Paytm",
+    amazonpay: "Amazon Pay",
+  };
+  const payTypeLabel = payTypeLabels[payType.toLowerCase()] || payType;
 
   const [timeLeft, setTimeLeft] = useState(20);
 
@@ -75,7 +83,7 @@ export const PaymentVerify = () => {
           </div>
           <div className="flex justify-between">
             <span className="text-gray-400 font-medium">Payment Type:</span>
-            <span className="font-bold text-gray-800 uppercase">{payType}</span>
+            <span className="font-bold text-gray-800">{payTypeLabel}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-400 font-medium">Amount:</span>
@@ -86,6 +94,15 @@ export const PaymentVerify = () => {
         <p className="text-[11px] text-red-500 font-semibold mt-5 leading-normal bg-red-50/50 p-3 rounded-lg border border-red-100/50">
           ⚠️ Please do not close this window, press the back button, or switch apps until the countdown finishes. We are securely validating your transaction with your UPI application.
         </p>
+
+        {pendingUpiLink && (
+          <a
+            href={pendingUpiLink}
+            className="mt-4 w-full py-2.5 px-4 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100 transition no-underline block"
+          >
+            Open {payTypeLabel} App Again
+          </a>
+        )}
       </div>
     </main>
   );

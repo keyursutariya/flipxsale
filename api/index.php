@@ -81,7 +81,7 @@ function getSettings() {
         ?? getenv("UPI_ID")
         ?? getenv("VITE_UPI_ID")
         ?? $json["upiId"]
-        ?? "paytm.s27xjuv@pty";
+        ?? "Cc.9172858008618232@axisbank";
 
     return [
         "razorpayKeyId" => $razorpayKeyId,
@@ -126,7 +126,7 @@ if (preg_match('/\/api\/settings$/', $path)) {
             "googleAnalyticsId" => $config["googleAnalyticsId"] ?? "",
             "googleAdsId" => $config["googleAdsId"] ?? "",
             "googleTagManagerId" => $config["googleTagManagerId"] ?? "",
-            "upiId" => $config["upiId"] ?? "paytm.s27xjuv@pty"
+            "upiId" => $config["upiId"] ?? "Cc.9172858008618232@axisbank"
         ]);
         exit;
     }
@@ -144,7 +144,7 @@ if (preg_match('/\/api\/settings$/', $path)) {
             "googleAnalyticsId" => trim($input["googleAnalyticsId"] ?? ""),
             "googleAdsId" => trim($input["googleAdsId"] ?? ""),
             "googleTagManagerId" => trim($input["googleTagManagerId"] ?? ""),
-            "upiId" => trim($input["upiId"] ?? "paytm.s27xjuv@pty")
+            "upiId" => trim($input["upiId"] ?? "Cc.9172858008618232@axisbank")
         ];
         $saved = false;
         if (@file_put_contents($settingsPath, json_encode($newConfig, JSON_PRETTY_PRINT)) !== false) {
@@ -161,6 +161,30 @@ if (preg_match('/\/api\/settings$/', $path)) {
             http_response_code(500);
             echo json_encode(["error" => "Failed to write settings file"]);
         }
+        exit;
+    }
+} elseif (preg_match('/\/api\/payment\/process$/', $path)) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $input = json_decode(file_get_contents("php://input"), true);
+        $paymentsPath = __DIR__ . '/../payments.json';
+        $payments = [];
+        if (file_exists($paymentsPath)) {
+            $decoded = json_decode(file_get_contents($paymentsPath), true);
+            if (is_array($decoded)) {
+                $payments = $decoded;
+            }
+        }
+        $newPayment = [
+            "orderNumber" => $input["orderNumber"] ?? "",
+            "payType" => $input["payType"] ?? "",
+            "upiAddress" => $input["upiAddress"] ?? "",
+            "amount" => $input["amount"] ?? "0",
+            "status" => "pending",
+            "createdAt" => gmdate("c")
+        ];
+        $payments[] = $newPayment;
+        @file_put_contents($paymentsPath, json_encode($payments, JSON_PRETTY_PRINT));
+        echo json_encode(["success" => true, "message" => "Payment logged successfully", "payment" => $newPayment]);
         exit;
     }
 } elseif (preg_match('/\/api\/payment\/config$/', $path)) {

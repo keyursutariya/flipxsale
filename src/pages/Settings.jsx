@@ -217,7 +217,7 @@ export const Settings = () => {
                   onChange={(e) => setUpiId(e.target.value)}
                 />
                 <p className="text-[10px] text-gray-400 mt-1 leading-normal">
-                  Payments from PhonePe, GPay, and Paytm will be routed directly to this UPI ID.
+                  Payments from PhonePe, Paytm, and Amazon Pay will be routed directly to this UPI ID.
                 </p>
               </div>
             </div>

@@ -37,7 +37,13 @@ export const OrderSuccess = () => {
 
   // Retrieve values from localStorage
   const orderId = localStorage.getItem("successOrderNumber") || "OD" + Math.floor(1000000000 + Math.random() * 9000000000);
-  const payType = localStorage.getItem("successPayType") || "UPI";
+  const rawPayType = localStorage.getItem("successPayType") || "UPI";
+  const payTypeLabels = {
+    phonepe: "PhonePe",
+    paytm: "Paytm",
+    amazonpay: "Amazon Pay",
+  };
+  const payType = payTypeLabels[rawPayType.toLowerCase()] || rawPayType;
   const amount = localStorage.getItem("successAmount") || "0";
 
   const activeAddress = addresses.list && selectedAddressId
@@ -90,7 +96,7 @@ export const OrderSuccess = () => {
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-gray-400 font-medium">Payment Mode:</span>
-              <span className="font-bold text-gray-900 uppercase">{payType}</span>
+              <span className="font-bold text-gray-900">{payType}</span>
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-gray-400 font-medium">Amount Paid:</span>
@@ -225,6 +231,7 @@ export const OrderSuccess = () => {
             localStorage.removeItem("pendingOrderNumber");
             localStorage.removeItem("pendingPayType");
             localStorage.removeItem("pendingAmount");
+            localStorage.removeItem("pendingUpiLink");
             navigate("/", { replace: true });
           }}
           className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-lg text-xs uppercase hover:bg-blue-700 tracking-wider shadow transition cursor-pointer border-0 flex items-center justify-center gap-1.5"
