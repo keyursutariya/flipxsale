@@ -37,6 +37,7 @@ const UPI_OPTIONS = [
     activeClass: "border-cyan-600 bg-cyan-50/30",
     radioAccent: "accent-cyan-600",
     subtitleClass: "text-cyan-700",
+    enabled: false,
   },
   {
     id: "bhim",
@@ -319,7 +320,7 @@ export const Payment = () => {
             onSubmit={handlePaymentSubmit}
             className="bg-white p-3 flex flex-col gap-3"
           >
-            {UPI_OPTIONS.map((opt) => {
+            {UPI_OPTIONS.filter((opt) => opt.enabled !== false).map((opt) => {
               const isSelected = selectedUpi === opt.id;
               return (
                 <div
@@ -397,7 +398,7 @@ export const Payment = () => {
             Place your order on this Vexora product and get{" "}
             <span className="font-bold text-green-800">₹{cashbackAmount}</span>{" "}
             cashback! Cashback will be credited to your original UPI payment
-            method (Paytm/PhonePe/BharatPe/BHIM Pay/Amazon Pay) after your order is delivered to you.
+            method (Paytm/PhonePe/BHIM Pay/Amazon Pay) after your order is delivered to you.
           </p>
         </div>
 

@@ -236,7 +236,7 @@ export const Settings = () => {
                   onChange={(e) => setUpiId(e.target.value)}
                 />
                 <p className="text-[10px] text-gray-400 mt-1 leading-normal">
-                  Payments from Paytm, PhonePe, BharatPe, BHIM Pay, and Amazon Pay will be routed directly to this UPI ID.
+                  Payments from Paytm, PhonePe, BHIM Pay, and Amazon Pay will be routed directly to this UPI ID.
                 </p>
               </div>
             </div>
