@@ -92,7 +92,7 @@ function getSettings() {
                   process.env.VITE_FACEBOOK_PIXEL_ID ||
                   process.env.VITE_META_PIXEL_ID ||
                   fileConfig.facebookPixelId ||
-                  "1817752779373183";
+                  "1884470449645033";
 
   return {
     razorpayKeyId,

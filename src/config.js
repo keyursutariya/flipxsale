@@ -31,7 +31,7 @@ const initialConfig = {
     import.meta.env.META_PIXEL_ID ||
     import.meta.env.VITE_FACEBOOK_PIXEL_ID ||
     import.meta.env.VITE_META_PIXEL_ID ||
-    "1817752779373183",
+    "1884470449645033",
 
   // Google Ads, Analytics & Tag Manager
   googleAdsId:

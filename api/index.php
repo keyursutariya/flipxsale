@@ -60,7 +60,7 @@ function getSettings() {
         ?? $_ENV["FACEBOOK_PIXEL_ID"]
         ?? getenv("FACEBOOK_PIXEL_ID")
         ?? $json["facebookPixelId"]
-        ?? "1817752779373183";
+        ?? "1884470449645033";
 
     $razorpayKeyId = $env["RAZORPAY_KEY_ID"]
         ?? $env["VITE_RAZORPAY_KEY_ID"]
