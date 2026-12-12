@@ -201,8 +201,17 @@ export const Header = () => {
         </span>
       </div>
 
-      {/* Checkout pages hide the right-side icons as per original CSS */}
-      <div className="hidden" id="right-icons"></div>
+      {/* Show 100% Secure badge on Payment page; hide right-side icons on other checkout pages */}
+      {isPayment ? (
+        <div className="flex items-center gap-1.5 bg-gray-100 px-3 py-1 rounded-full text-center">
+          <img src="/images/lock-icon.svg" className="w-3.5 h-3.5" alt="Lock" />
+          <span className="text-[11px] font-bold text-gray-700 whitespace-nowrap">
+            100% Secure
+          </span>
+        </div>
+      ) : (
+        <div className="hidden" id="right-icons"></div>
+      )}
     </header>
   );
 };

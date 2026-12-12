@@ -10,6 +10,9 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
+    watch: {
+      ignored: ['**/payments.json', '**/settings.json', '**/.env'],
+    },
     proxy: {
       '^/api(?!/products\\.json)': {
         target: 'http://localhost:5000',

@@ -44,6 +44,7 @@ export const OrderSuccess = () => {
     bharatpe: "BharatPe",
     bhim: "BHIM Pay",
     amazonpay: "Amazon Pay",
+    upi_qr: "UPI QR Scan",
   };
   const payType = payTypeLabels[rawPayType.toLowerCase()] || rawPayType;
   const amount = localStorage.getItem("successAmount") || "0";
@@ -234,6 +235,8 @@ export const OrderSuccess = () => {
             localStorage.removeItem("pendingPayType");
             localStorage.removeItem("pendingAmount");
             localStorage.removeItem("pendingUpiLink");
+            localStorage.removeItem("pendingUtr");
+            localStorage.removeItem("successUtr");
             navigate("/", { replace: true });
           }}
           className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-lg text-xs uppercase hover:bg-blue-700 tracking-wider shadow transition cursor-pointer border-0 flex items-center justify-center gap-1.5"

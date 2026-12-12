@@ -187,6 +187,56 @@ if (preg_match('/\/api\/settings$/', $path)) {
         echo json_encode(["success" => true, "message" => "Payment logged successfully", "payment" => $newPayment]);
         exit;
     }
+} elseif (preg_match('/\/api\/payment\/status$/', $path)) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $input = json_decode(file_get_contents("php://input"), true);
+        $orderNumber = trim($input["orderNumber"] ?? "");
+        $rawStatus = $input["status"] ?? "";
+        $normalizedStatus = $rawStatus === "paid" ? "paid" : ($rawStatus === "failed" ? "failed" : null);
+        if (!$orderNumber || !$normalizedStatus) {
+            http_response_code(400);
+            echo json_encode(["error" => "orderNumber and valid status (paid|failed) are required"]);
+            exit;
+        }
+        $paymentsPath = __DIR__ . '/../payments.json';
+        $payments = [];
+        if (file_exists($paymentsPath)) {
+            $decoded = json_decode(file_get_contents($paymentsPath), true);
+            if (is_array($decoded)) {
+                $payments = $decoded;
+            }
+        }
+        $utr = trim($input["utr"] ?? "");
+        $found = false;
+        $now = gmdate("c");
+        foreach ($payments as &$p) {
+            if (isset($p["orderNumber"]) && (string)$p["orderNumber"] === (string)$orderNumber) {
+                $p["status"] = $normalizedStatus;
+                if ($utr !== "") $p["utr"] = $utr;
+                $p["updatedAt"] = $now;
+                $found = true;
+                break;
+            }
+        }
+        unset($p);
+        if (!$found) {
+            $cfg = getSettings();
+            $entry = [
+                "orderNumber" => $orderNumber,
+                "payType" => $input["payType"] ?? "upi_qr",
+                "upiAddress" => $cfg["upiId"] ?? "",
+                "amount" => $input["amount"] ?? "0",
+                "status" => $normalizedStatus,
+                "createdAt" => $now,
+                "updatedAt" => $now
+            ];
+            if ($utr !== "") $entry["utr"] = $utr;
+            $payments[] = $entry;
+        }
+        @file_put_contents($paymentsPath, json_encode($payments, JSON_PRETTY_PRINT));
+        echo json_encode(["success" => true, "status" => $normalizedStatus, "orderNumber" => $orderNumber]);
+        exit;
+    }
 } elseif (preg_match('/\/api\/payment\/config$/', $path)) {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         echo json_encode([

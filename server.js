@@ -197,6 +197,58 @@ app.post('/api/payment/process', (req, res) => {
 });
 
 
+// 2c. POST /api/payment/status (Update payment verification status: paid | failed)
+app.post('/api/payment/status', (req, res) => {
+  const { orderNumber, status, payType, amount, utr } = req.body || {};
+  const normalizedStatus = status === 'paid' ? 'paid' : status === 'failed' ? 'failed' : null;
+  if (!orderNumber || !normalizedStatus) {
+    return res.status(400).json({ error: "orderNumber and valid status (paid|failed) are required" });
+  }
+
+  const paymentsPath = path.join(__dirname, 'payments.json');
+  let payments = [];
+  if (fs.existsSync(paymentsPath)) {
+    try {
+      const data = fs.readFileSync(paymentsPath, 'utf8');
+      const parsed = JSON.parse(data);
+      if (Array.isArray(parsed)) payments = parsed;
+    } catch (e) {
+      console.error("Error reading payments.json", e);
+    }
+  }
+
+  const idx = payments.findIndex((p) => String(p.orderNumber) === String(orderNumber));
+  const now = new Date().toISOString();
+  if (idx !== -1) {
+    payments[idx] = {
+      ...payments[idx],
+      status: normalizedStatus,
+      ...(utr ? { utr: String(utr).trim() } : {}),
+      updatedAt: now,
+    };
+  } else {
+    payments.push({
+      orderNumber: String(orderNumber),
+      payType: payType || 'upi_qr',
+      upiAddress: getSettings().upiId,
+      amount: amount ? String(amount) : '0',
+      status: normalizedStatus,
+      ...(utr ? { utr: String(utr).trim() } : {}),
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  try {
+    fs.writeFileSync(paymentsPath, JSON.stringify(payments, null, 2));
+    res.json({ success: true, status: normalizedStatus, orderNumber: String(orderNumber) });
+  } catch (err) {
+    console.error("Failed to update payments.json", err);
+    res.status(500).json({ error: "Failed to update payment status" });
+  }
+});
+
+
 // 3. GET /api/payment/config
 app.get('/api/payment/config', (req, res) => {
   res.json({
